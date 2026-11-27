@@ -1,121 +1,122 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Overzicht Allergenen') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-8">
+    <div class="py-6">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
 
-                <!-- Titel volgens Wireframe-02 -->
-                <div class="flex items-center justify-between mb-6">
-                    <h1 class="text-2xl font-bold text-gray-900 border-b-2 border-gray-200 pb-1">
-                        Overzicht Allergenen
-                    </h1>
-                    <a href="{{ route('dashboard') }}" class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 underline">
-                        &larr; Terug naar Homepagina
-                    </a>
-                </div>
+                <!-- Titel exact in dezelfde stijl als Overzicht Leveranciers -->
+                <h1 class="text-2xl font-normal mb-6">
+                    <u>Overzicht Allergenen</u>
+                </h1>
 
-                <!-- Meldingen -->
+                <!-- Foutmelding indien van toepassing -->
                 @if(session('error_melding'))
-                    <div class="mb-4 p-4 rounded-lg bg-red-100 border border-red-300 text-red-800 text-sm">
+                    <div class="mb-4 p-3 border border-red-500 bg-red-100 text-red-800 text-sm">
                         {{ session('error_melding') }}
                     </div>
                 @endif
 
                 <!-- Keuzelijst formulier volgens Wireframe-02 -->
-                <form action="{{ route('allergeen.overzicht') }}" method="GET" class="mb-6 flex flex-wrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <label for="allergeen_id" class="text-base font-semibold text-gray-800">
+                <form action="{{ route('allergeen.overzicht') }}" method="GET" class="mb-6 flex flex-row items-center space-x-4">
+                    <label for="allergeen_id" class="text-base font-normal">
                         Allergeen:
                     </label>
 
-                    <div class="relative">
-                        <select id="allergeen_id" name="allergeen_id" class="block w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                            <option value="">-- Toon alle allergenen --</option>
-                            @foreach($allergenen as $allergeen)
-                                <option value="{{ $allergeen->Id }}" {{ (string)$geselecteerdAllergeenId === (string)$allergeen->Id ? 'selected' : '' }}>
-                                    {{ $allergeen->Naam }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select id="allergeen_id" name="allergeen_id" class="border border-black bg-white px-3 py-1 text-base focus:outline-none w-64">
+                        <option value="">Maak een keuze</option>
+                        @foreach($allergenen as $allergeen)
+                            <option value="{{ $allergeen->Id }}" {{ (string)$geselecteerdAllergeenId === (string)$allergeen->Id ? 'selected' : '' }}>
+                                {{ $allergeen->Naam }}
+                            </option>
+                        @endforeach
+                    </select>
 
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 disabled:opacity-25 transition">
+                    <button type="submit" class="px-4 py-1 border border-black bg-white hover:bg-gray-100 text-black font-normal text-sm">
                         Maak Selectie
                     </button>
 
                     @if(!empty($geselecteerdAllergeenId))
-                        <a href="{{ route('allergeen.overzicht') }}" class="text-sm text-gray-500 hover:text-gray-700 underline">
-                            Filters wissen
+                        <a href="{{ route('allergeen.overzicht') }}" class="text-sm underline text-gray-600 hover:text-black">
+                            Alles tonen
                         </a>
                     @endif
                 </form>
 
-                <!-- Tabel volgens Wireframe-02 -->
-                <div class="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
-                    <table class="min-w-full divide-y divide-gray-200 text-sm">
-                        <thead class="bg-gray-100">
+                <!-- Tabel in dezelfde stijl: zwarte randen, border-collapse -->
+                <table class="w-full border-collapse border border-black text-left text-base mb-6">
+                    <thead>
+                        <tr>
+                            <th class="border border-black p-2 font-normal">Naam Product</th>
+                            <th class="border border-black p-2 font-normal">Naam Allergeen</th>
+                            <th class="border border-black p-2 font-normal">Omschrijving</th>
+                            <th class="border border-black p-2 text-center font-normal">Aantal Aanwezig</th>
+                            <th class="border border-black p-2 text-center font-normal">info</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($producten as $item)
                             <tr>
-                                <th scope="col" class="px-6 py-3 text-left font-bold text-gray-700 uppercase tracking-wider">
-                                    Naam Product
-                                </th>
-                                <th scope="col" class="px-6 py-3 text-left font-bold text-gray-700 uppercase tracking-wider">
-                                    Naam Allergeen
-                                </th>
-                                <th scope="col" class="px-6 py-3 text-left font-bold text-gray-700 uppercase tracking-wider">
-                                    Omschrijving
-                                </th>
-                                <th scope="col" class="px-6 py-3 text-center font-bold text-gray-700 uppercase tracking-wider">
-                                    Aantal Aanwezig
-                                </th>
-                                <th scope="col" class="px-6 py-3 text-center font-bold text-gray-700 uppercase tracking-wider">
-                                    info
-                                </th>
+                                <td class="border border-black p-2">{{ $item->ProductNaam ?? $item->Naam ?? '' }}</td>
+                                <td class="border border-black p-2">{{ $item->AllergeenNaam ?? '' }}</td>
+                                <td class="border border-black p-2">{{ $item->Omschrijving ?? '' }}</td>
+                                <td class="border border-black p-2 text-center">{{ $item->AantalAanwezig !== null ? $item->AantalAanwezig : '' }}</td>
+                                <td class="border border-black p-2 text-center">
+                                    {{-- Vraagteken-icoon / link volgens Wireframe-02 --}}
+                                    <a href="{{ route('allergeen.leverancier', ['productId' => $item->ProductId ?? $item->Id]) }}" 
+                                       title="Informatie leverancier"
+                                       class="inline-block text-xl font-bold hover:underline px-2">
+                                        ?
+                                    </a>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse($producten as $item)
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
-                                        {{ $item->ProductNaam ?? $item->Naam ?? '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                        {{ $item->AllergeenNaam ?? '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 text-gray-600">
-                                        {{ $item->Omschrijving ?? '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-center text-gray-800 font-semibold">
-                                        {{ $item->AantalAanwezig !== null ? $item->AantalAanwezig : '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                                        <a href="{{ route('allergeen.leverancier', ['productId' => $item->ProductId ?? $item->Id]) }}" 
-                                           title="Bekijk leverancier informatie" 
-                                           class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-base hover:bg-blue-200 transition shadow-sm">
-                                            ?
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
-                                        Er zijn geen producten gevonden die aan deze selectie voldoen.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="border border-black p-4 text-center">
+                                    Geen producten gevonden die aan deze selectie voldoen.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
 
-                <!-- Server-side Pagination (Max 4 per pagina) -->
-                @if($producten instanceof \Illuminate\Contracts\Pagination\Paginator && $producten->hasPages())
-                    <div class="mt-6">
-                        {{ $producten->links() }}
+                <!-- Onderbalk met paginering links en home knop rechts direct onder de tabel exact volgens het voorbeeld -->
+                <div class="mt-4 flex flex-row justify-between items-center">
+                    {{-- Nette paginering in wireframe-stijl (< 1 2 >) --}}
+                    <div>
+                        @if ($producten instanceof \Illuminate\Contracts\Pagination\Paginator && $producten->hasPages())
+                            <div class="flex items-center space-x-1 text-sm">
+                                {{-- Vorige pagina knop --}}
+                                @if ($producten->onFirstPage())
+                                    <span class="px-3 py-1 border border-gray-300 text-gray-400 bg-gray-50 cursor-not-allowed">&lt;</span>
+                                @else
+                                    <a href="{{ $producten->appends(request()->query())->previousPageUrl() }}" class="px-3 py-1 border border-black bg-white hover:bg-gray-100 text-black">&lt;</a>
+                                @endif
+
+                                {{-- Paginanummers --}}
+                                @foreach ($producten->getUrlRange(1, $producten->lastPage()) as $page => $url)
+                                    @if ($page == $producten->currentPage())
+                                        <span class="px-3 py-1 border border-black bg-gray-200 text-black font-semibold">{{ $page }}</span>
+                                    @else
+                                        <a href="{{ $producten->appends(request()->query())->url($page) }}" class="px-3 py-1 border border-black bg-white hover:bg-gray-100 text-black">{{ $page }}</a>
+                                    @endif
+                                @endforeach
+
+                                {{-- Volgende pagina knop --}}
+                                @if ($producten->hasMorePages())
+                                    <a href="{{ $producten->appends(request()->query())->nextPageUrl() }}" class="px-3 py-1 border border-black bg-white hover:bg-gray-100 text-black">&gt;</a>
+                                @else
+                                    <span class="px-3 py-1 border border-gray-300 text-gray-400 bg-gray-50 cursor-not-allowed">&gt;</span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
-                @endif
+
+                    {{-- Home knop rechtsonder exact volgens het voorbeeld --}}
+                    <div>
+                        <a href="{{ route('dashboard') }}" class="px-6 py-2 border border-black bg-white hover:bg-gray-100 text-black font-normal text-sm inline-block">
+                            home
+                        </a>
+                    </div>
+                </div>
 
             </div>
         </div>
