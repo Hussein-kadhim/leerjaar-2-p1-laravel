@@ -22,6 +22,9 @@
                         <a href="{{ route('leverancier.wijzigen') }}" class="inline-block font-medium py-2 px-4 rounded shadow text-white" style="background-color: #7c3aed; color: #ffffff;">
                             Wijzigen Leveranciers
                         </a>
+                        <a href="{{ route('allergeen.overzicht') }}" class="inline-block font-medium py-2 px-4 rounded shadow text-white" style="background-color: #059669; color: #ffffff;">
+                            Overzicht Allergenen
+                        </a>
                     </div>
                 </div>
             </div>

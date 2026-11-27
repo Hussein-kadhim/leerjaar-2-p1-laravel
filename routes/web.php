@@ -34,6 +34,10 @@ Route::middleware('auth')->group(function () {
     // Detailscherm Allergeneninformatie 
     Route::get('/allergeen/{productId}', [AllergeenController::class, 'show'])->name('allergeen.show');
 
+    // BE-Opdracht 04: Overzicht Allergenen & Leveranciersinformatie
+    Route::get('/allergeen-overzicht', [AllergeenController::class, 'overzicht'])->name('allergeen.overzicht');
+    Route::get('/allergeen/leverancier/{productId}', [AllergeenController::class, 'leverancierDetails'])->name('allergeen.leverancier');
+
     // Overzicht Leveranciers
     Route::get('/leverancier', [LeverancierController::class, 'index'])->name('leverancier.index');
 
