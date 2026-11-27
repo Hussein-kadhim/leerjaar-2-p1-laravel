@@ -29,4 +29,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Stored procedure placeholder voor unit-testing / praktijkmanagement.
+     */
+    public function sp_GetAllUsers($id = null)
+    {
+        return [];
+    }
 }
