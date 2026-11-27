@@ -101,3 +101,91 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+
+-- ==============================================================================
+-- Stored Procedures: BE-opdracht 04 - Overzicht Allergenen
+-- Auteur: KadhimH
+-- Datum: 27-11-2026
+-- ==============================================================================
+
+-- ------------------------------------------------------------------------------
+-- 4. Overzicht Producten met Allergenen (met filter op allergeen + pagination)
+-- ------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS spGetProductAllergenenOverzicht;
+DELIMITER //
+CREATE PROCEDURE spGetProductAllergenenOverzicht(
+    IN p_AllergeenId INT,
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT 
+         p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,a.Id AS AllergeenId
+        ,a.Naam AS AllergeenNaam
+        ,a.Omschrijving AS Omschrijving
+        ,m.AantalAanwezig
+        ,ppl.LeverancierId
+    FROM ProductPerAllergeen ppa
+    INNER JOIN Product p ON ppa.ProductId = p.Id
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    LEFT JOIN Magazijn m ON p.Id = m.ProductId
+    LEFT JOIN (
+        SELECT ProductId, MIN(LeverancierId) AS LeverancierId
+        FROM ProductPerLeverancier
+        GROUP BY ProductId
+    ) ppl ON p.Id = ppl.ProductId
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.Id = p_AllergeenId)
+    ORDER BY p.Naam ASC, a.Naam ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END //
+DELIMITER ;
+
+-- ------------------------------------------------------------------------------
+-- 5. Totaal aantal Producten met Allergenen tellen (voor pagination)
+-- ------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS spCountProductAllergenenOverzicht;
+DELIMITER //
+CREATE PROCEDURE spCountProductAllergenenOverzicht(
+    IN p_AllergeenId INT
+)
+BEGIN
+    SELECT COUNT(*) AS TotalCount
+    FROM ProductPerAllergeen ppa
+    INNER JOIN Product p ON ppa.ProductId = p.Id
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.Id = p_AllergeenId);
+END //
+DELIMITER ;
+
+-- ------------------------------------------------------------------------------
+-- 6. Leverancier- en Contactgegevens ophalen voor een specifiek product
+-- ------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS spGetLeverancierDetailsByProductId;
+DELIMITER //
+CREATE PROCEDURE spGetLeverancierDetailsByProductId(
+    IN p_ProductId INT
+)
+BEGIN
+    SELECT 
+         p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,l.Id AS LeverancierId
+        ,l.Naam AS LeverancierNaam
+        ,l.ContactPersoon
+        ,l.Mobiel
+        ,l.ContactId
+        ,c.Stad
+        ,c.Straat
+        ,c.Huisnummer
+        ,c.Postcode
+    FROM Product p
+    INNER JOIN ProductPerLeverancier ppl ON p.Id = ppl.ProductId
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE p.Id = p_ProductId
+    LIMIT 1;
+END //
+DELIMITER ;
+
