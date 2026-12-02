@@ -2,12 +2,14 @@
 
 namespace Tests\Unit;
 
-use Tests\TestCase;
-use Mockery;
-use Illuminate\Http\Request;
 use App\Http\Controllers\AllergeenController;
 use App\Models\Allergeen;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\View;
+use Mockery;
+use Mockery\MockInterface;
+use Tests\TestCase;
 
 class OverzichtAllergenenTest extends TestCase
 {
@@ -21,7 +23,7 @@ class OverzichtAllergenenTest extends TestCase
      * Test 1: Controleer of overzicht() de juiste view retourneert
      * met gepagineerde producten en de allergenenlijst (Scenario 01).
      */
-    public function test_overzicht_returns_correct_view_with_paginated_products()
+    public function test_overzicht_returns_correct_view_with_paginated_products(): void
     {
         // 1. Arrange: Nep gepagineerde producten
         $fakeProducts = collect([
@@ -46,6 +48,7 @@ class OverzichtAllergenenTest extends TestCase
         $paginator = new LengthAwarePaginator($fakeProducts, 2, 4, 1);
 
         // Mock van Allergeen model met method getProductAllergenenPaginated
+        /** @var Allergeen&MockInterface $allergeenMock */
         $allergeenMock = Mockery::mock(Allergeen::class);
         $allergeenMock->shouldReceive('getProductAllergenenPaginated')
             ->once()
@@ -59,6 +62,7 @@ class OverzichtAllergenenTest extends TestCase
         $request = Request::create('/allergeen-overzicht', 'GET', ['allergeen_id' => 4]);
 
         // 2. Act: Roep overzicht() aan
+        /** @var View $response */
         $response = $controller->overzicht($request);
 
         // 3. Assert: Controleer view naam
@@ -77,7 +81,7 @@ class OverzichtAllergenenTest extends TestCase
      * Test 2: Controleer of leverancierDetails() correct detecteert
      * wanneer een leverancier géén adresgegevens heeft (Scenario 03: Hom Ken Food).
      */
-    public function test_leverancierDetails_detects_missing_address_correctly()
+    public function test_leverancierDetails_detects_missing_address_correctly(): void
     {
         // 1. Arrange: Nep leverancier data ZONDER adres (ContactId = null, Stad = null)
         $fakeLeverancierNoAddress = (object) [
@@ -95,6 +99,7 @@ class OverzichtAllergenenTest extends TestCase
         ];
 
         // Mock van Allergeen model
+        /** @var Allergeen&MockInterface $allergeenMock */
         $allergeenMock = Mockery::mock(Allergeen::class);
         $allergeenMock->shouldReceive('getLeverancierDetailsByProductId')
             ->once()
@@ -105,6 +110,7 @@ class OverzichtAllergenenTest extends TestCase
         $controller = new AllergeenController($allergeenMock);
 
         // 2. Act: Roep leverancierDetails(14) aan
+        /** @var View $response */
         $response = $controller->leverancierDetails(14);
 
         // 3. Assert: Controleer view naam

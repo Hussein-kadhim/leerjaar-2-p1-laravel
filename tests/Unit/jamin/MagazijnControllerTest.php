@@ -2,10 +2,12 @@
 
 namespace Tests\Unit\jamin;
 
-use Tests\TestCase;
-use Mockery;
 use App\Http\Controllers\MagazijnController;
 use App\Models\Magazijn;
+use Illuminate\View\View;
+use Mockery;
+use Mockery\MockInterface;
+use Tests\TestCase;
 
 class MagazijnControllerTest extends TestCase
 {
@@ -15,7 +17,7 @@ class MagazijnControllerTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_index_returns_correct_view_with_producten()
+    public function test_index_returns_correct_view_with_producten(): void
     {
         // Arrange: nep data alsof het uit de DB kwam
         $fakeProducten = [
@@ -24,6 +26,7 @@ class MagazijnControllerTest extends TestCase
         ];
 
         // Arrange: mock van Magazijn model
+        /** @var Magazijn&MockInterface $magazijnModelMock */
         $magazijnModelMock = Mockery::mock(Magazijn::class);
 
         $magazijnModelMock->shouldReceive('getMagazijnOverzicht')
@@ -34,6 +37,7 @@ class MagazijnControllerTest extends TestCase
         $controller = new MagazijnController($magazijnModelMock);
 
         // Act: voer de index() method uit
+        /** @var View $response */
         $response = $controller->index();
 
         // Assert: controleer of de juiste view wordt geretourneerd

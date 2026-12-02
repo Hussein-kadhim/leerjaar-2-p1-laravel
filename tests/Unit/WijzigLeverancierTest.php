@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Models\Leverancier;
-use App\Models\Contact;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Tests\TestCase;
 

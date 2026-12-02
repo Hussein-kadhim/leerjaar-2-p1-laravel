@@ -2,11 +2,13 @@
 
 namespace Tests\Unit\jamin;
 
-use Tests\TestCase;
-use Mockery;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\PraktijkmanagementController;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use Mockery;
+use Mockery\MockInterface;
+use Tests\TestCase;
 
 class PraktijkmanagementControllerTest extends TestCase
 {
@@ -16,7 +18,7 @@ class PraktijkmanagementControllerTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_manageUserroles_returns_correct_view_with_users()
+    public function test_manageUserroles_returns_correct_view_with_users(): void
     {
         // Arrange: nep ingelogde user id
         Auth::shouldReceive('id')
@@ -30,6 +32,7 @@ class PraktijkmanagementControllerTest extends TestCase
         ];
 
         // Arrange: mock van User model
+        /** @var User&MockInterface $userModelMock */
         $userModelMock = Mockery::mock(User::class);
 
         $userModelMock->shouldReceive('sp_GetAllUsers')
@@ -41,6 +44,7 @@ class PraktijkmanagementControllerTest extends TestCase
         $controller = new PraktijkmanagementController($userModelMock);
 
         // Act: voer method uit
+        /** @var View $response */
         $response = $controller->manageUserroles();
 
         // Assert: view is correct
