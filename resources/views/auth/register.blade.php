@@ -20,6 +20,7 @@
         <div class="mt-4">
             <x-input-label for="role" :value="__('Rol')" />
             <select id="role" name="role" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <option value="Manager">Manager</option>
                 <option value="Magazijnmedewerker">Magazijnmedewerker</option>
                 <option value="Klant">Klant</option>
                 <option value="Admin">Admin</option>
