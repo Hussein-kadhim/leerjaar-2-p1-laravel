@@ -1,6 +1,6 @@
-# Class Diagram: BE-opdracht 03 - Jamin
+# Class Diagram: BE-opdracht 04 - Overzicht Allergenen (Jamin)
 
-Dit klassendiagram beschrijft de architectuur van het MVC-framework, de Models, Controllers en hun onderlinge relaties.
+Dit klassendiagram beschrijft de architectuur van het MVC-framework, de Models, Controllers en hun onderlinge relaties voor Jamin (inclusief Opdracht 04: Overzicht Allergenen).
 
 ```mermaid
 classDiagram
@@ -10,9 +10,9 @@ classDiagram
         +string ContactPersoon
         +string LeverancierNummer
         +string Mobiel
-        +int ContactId
+        +int? ContactId
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +contact() BelongsTo
@@ -32,7 +32,7 @@ classDiagram
         +string Postcode
         +string Stad
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +leverancier() HasOne
@@ -43,7 +43,7 @@ classDiagram
         +string Naam
         +string Barcode
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +magazijn() HasOne
@@ -56,9 +56,9 @@ classDiagram
         +int Id
         +int ProductId
         +decimal VerpakkingsEenheid
-        +int AantalAanwezig
+        +int? AantalAanwezig
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +product() BelongsTo
@@ -71,16 +71,16 @@ classDiagram
         +int ProductId
         +Date DatumLevering
         +int Aantal
-        +Date DatumEerstVolgendeLevering
+        +Date? DatumEerstVolgendeLevering
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +leverancier() BelongsTo
         +product() BelongsTo
         +getLeveringenByProductId(int productId)
         +getProductLeveringDetails(int levId, int prodId)
-        +voegLeveringToe(int levId, int prodId, int aantal, string datum)
+        +voegLeveringToe(int levId, int prodId, int aantal, string? datum)
     }
 
     class Levering {
@@ -91,11 +91,13 @@ classDiagram
         +string Naam
         +string Omschrijving
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +productAllergenen() HasMany
         +getByProductId(int productId)
+        +getProductAllergenenPaginated(int? allergeenId, int perPage)
+        +getLeverancierDetailsByProductId(int productId)
     }
 
     class ProductPerAllergeen {
@@ -103,7 +105,7 @@ classDiagram
         +int ProductId
         +int AllergeenId
         +bool IsActief
-        +string Opmerking
+        +string? Opmerking
         +DateTime DatumAangemaakt
         +DateTime DatumGewijzigd
         +product() BelongsTo
@@ -126,18 +128,24 @@ classDiagram
     }
 
     class MagazijnController {
+        -Magazijn magazijnModel
+        +__construct(Magazijn magazijnModel)
         +index()
     }
 
     class AllergeenController {
+        -Allergeen allergeenModel
+        +__construct(Allergeen? allergeenModel)
         +show(int productId)
+        +overzicht(Request request)
+        +leverancierDetails(int productId)
     }
 
     Levering --|> ProductPerLeverancier : extends
-    Leverancier "1" --> "1" Contact : heeft
+    Leverancier "1" --> "0..1" Contact : heeft
     Leverancier "1" --> "*" ProductPerLeverancier : levert
     Product "1" --> "*" ProductPerLeverancier : geleverd in
-    Product "1" --> "1" Magazijn : voorraad in
+    Product "1" --> "0..1" Magazijn : voorraad in
     Product "1" --> "*" ProductPerAllergeen : bevat
     Allergeen "1" --> "*" ProductPerAllergeen : gekoppeld aan
     LeverancierController ..> Leverancier : uses
