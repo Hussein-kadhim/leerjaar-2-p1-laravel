@@ -42,7 +42,6 @@ class Magazijn extends Model
                 'Magazijn.AantalAanwezig'
             )
             ->leftJoin('Magazijn', 'Product.Id', '=', 'Magazijn.ProductId')
-            ->where('Product.IsActief', 1)
             ->orderBy('Product.Barcode', 'asc')
             ->get();
     }
