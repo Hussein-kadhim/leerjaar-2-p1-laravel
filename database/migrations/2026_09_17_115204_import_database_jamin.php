@@ -37,6 +37,12 @@ return new class extends Migration
         DB::statement('DROP PROCEDURE IF EXISTS spGetLeveranciersOverzichtPaginated');
         DB::statement('DROP PROCEDURE IF EXISTS spGetLeverancierDetailsById');
         DB::statement('DROP PROCEDURE IF EXISTS spWijzigLeverancier');
+        DB::statement('DROP PROCEDURE IF EXISTS spGetProductAllergenenOverzicht');
+        DB::statement('DROP PROCEDURE IF EXISTS spCountProductAllergenenOverzicht');
+        DB::statement('DROP PROCEDURE IF EXISTS spGetLeverancierDetailsByProductId');
+        DB::statement('DROP PROCEDURE IF EXISTS spGetGeleverdeProductenOverzicht');
+        DB::statement('DROP PROCEDURE IF EXISTS spCountGeleverdeProductenOverzicht');
+        DB::statement('DROP PROCEDURE IF EXISTS spGetSpecificatieGeleverdProduct');
 
         DB::statement('SET FOREIGN_KEY_CHECKS=1');
     }

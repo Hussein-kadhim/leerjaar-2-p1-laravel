@@ -189,3 +189,86 @@ BEGIN
 END //
 DELIMITER ;
 
+
+
+-- ==============================================================================
+-- BE-OPDRACHT 05: OVERZICHT GELEVERDE PRODUCTEN (Stored Procedures)
+-- ==============================================================================
+
+DROP PROCEDURE IF EXISTS spGetGeleverdeProductenOverzicht;
+DELIMITER //
+CREATE PROCEDURE spGetGeleverdeProductenOverzicht(
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE,
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT
+         l.Id AS LeverancierId
+        ,l.Naam AS LeverancierNaam
+        ,l.ContactPersoon
+        ,p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,SUM(ppl.Aantal) AS TotaalGeleverd
+    FROM ProductPerLeverancier ppl
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    INNER JOIN Product p ON ppl.ProductId = p.Id
+    WHERE ppl.DatumLevering <= CURDATE()
+      AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+      AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+    GROUP BY l.Id, l.Naam, l.ContactPersoon, p.Id, p.Naam
+    ORDER BY l.Naam ASC, p.Naam ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS spCountGeleverdeProductenOverzicht;
+DELIMITER //
+CREATE PROCEDURE spCountGeleverdeProductenOverzicht(
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE
+)
+BEGIN
+    SELECT COUNT(*) AS TotalCount
+    FROM (
+        SELECT l.Id, p.Id AS ProductId
+        FROM ProductPerLeverancier ppl
+        INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+        INNER JOIN Product p ON ppl.ProductId = p.Id
+        WHERE ppl.DatumLevering <= CURDATE()
+          AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+          AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+        GROUP BY l.Id, p.Id
+    ) AS grouped_deliveries;
+END //
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS spGetSpecificatieGeleverdProduct;
+DELIMITER //
+CREATE PROCEDURE spGetSpecificatieGeleverdProduct(
+    IN p_ProductId INT,
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE
+)
+BEGIN
+    SELECT
+         p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,p.Barcode
+        ,l.Id AS LeverancierId
+        ,l.Naam AS LeverancierNaam
+        ,l.ContactPersoon
+        ,l.Mobiel
+        ,ppl.DatumLevering
+        ,ppl.Aantal
+    FROM ProductPerLeverancier ppl
+    INNER JOIN Product p ON ppl.ProductId = p.Id
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    WHERE p.Id = p_ProductId
+      AND ppl.DatumLevering <= CURDATE()
+      AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+      AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+    ORDER BY ppl.DatumLevering DESC;
+END //
+DELIMITER ;

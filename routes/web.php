@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AllergeenController;
+use App\Http\Controllers\GeleverdProductController;
 use App\Http\Controllers\LeveringController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\MagazijnController;
@@ -37,6 +38,10 @@ Route::middleware('auth')->group(function () {
     // BE-Opdracht 04: Overzicht Allergenen & Leveranciersinformatie
     Route::get('/allergeen-overzicht', [AllergeenController::class, 'overzicht'])->name('allergeen.overzicht');
     Route::get('/allergeen/leverancier/{productId}', [AllergeenController::class, 'leverancierDetails'])->name('allergeen.leverancier');
+
+    // BE-Opdracht 05: Overzicht geleverde producten & Specificatie
+    Route::get('/geleverde-producten', [GeleverdProductController::class, 'index'])->name('geleverde-producten.index');
+    Route::get('/geleverde-producten/{productId}/specificatie', [GeleverdProductController::class, 'specificatie'])->name('geleverde-producten.specificatie');
 
     // Overzicht Leveranciers
     Route::get('/leverancier', [LeverancierController::class, 'index'])->name('leverancier.index');

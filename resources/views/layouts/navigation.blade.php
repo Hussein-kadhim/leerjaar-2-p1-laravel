@@ -11,30 +11,33 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                <div class="hidden sm:-my-px sm:ms-10 sm:flex items-center" style="gap: 2rem;">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" style="white-space: nowrap;">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('magazijn.index')" :active="request()->routeIs('magazijn.*', 'levering.show', 'allergeen.show')">
-                        {{ __('Overzicht Magazijn Jamin') }}
+                    <x-nav-link :href="route('magazijn.index')" :active="request()->routeIs('magazijn.*', 'levering.show', 'allergeen.show')" style="white-space: nowrap;">
+                        {{ __('Magazijn') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('leverancier.index')" :active="request()->routeIs('leverancier.index', 'leverancier.producten', 'levering.create', 'levering.store')">
-                        {{ __('Overzicht Leveranciers') }}
+                    <x-nav-link :href="route('leverancier.index')" :active="request()->routeIs('leverancier.index', 'leverancier.producten', 'levering.create', 'levering.store')" style="white-space: nowrap;">
+                        {{ __('Leveranciers') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('leverancier.wijzigen')" :active="request()->routeIs('leverancier.wijzigen', 'leverancier.details', 'leverancier.edit')">
+                    <x-nav-link :href="route('leverancier.wijzigen')" :active="request()->routeIs('leverancier.wijzigen', 'leverancier.details', 'leverancier.edit')" style="white-space: nowrap;">
                         {{ __('Wijzigen Leveranciers') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('allergeen.overzicht')" :active="request()->routeIs('allergeen.overzicht', 'allergeen.leverancier')">
+                    <x-nav-link :href="route('allergeen.overzicht')" :active="request()->routeIs('allergeen.overzicht', 'allergeen.leverancier')" style="white-space: nowrap;">
                         {{ __('Overzicht Allergenen') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('geleverde-producten.index')" :active="request()->routeIs('geleverde-producten.*')" style="white-space: nowrap;">
+                        {{ __('Geleverde Producten') }}
                     </x-nav-link>
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center sm:ms-4 shrink-0">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150" style="white-space: nowrap;">
                             <div>{{ Auth::user()->name }} ({{ Auth::user()->role }})</div>
 
                             <div class="ms-1">
@@ -93,6 +96,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('allergeen.overzicht')" :active="request()->routeIs('allergeen.overzicht', 'allergeen.leverancier')">
                 {{ __('Overzicht Allergenen') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('geleverde-producten.index')" :active="request()->routeIs('geleverde-producten.*')">
+                {{ __('Overzicht geleverde producten') }}
             </x-responsive-nav-link>
         </div>
 

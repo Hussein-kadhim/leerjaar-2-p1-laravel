@@ -387,23 +387,23 @@ INSERT INTO ProductPerLeverancier
     ,DatumAangemaakt
     ,DatumGewijzigd
 )
-VALUES (1, 1, 1, '2024-10-09', 23, '2024-10-16', 1, NULL, NOW(6), NOW(6))
-      ,(2, 1, 1, '2024-10-18', 21, '2024-10-25', 1, NULL, NOW(6), NOW(6))
-      ,(3, 1, 2, '2024-10-09', 12, '2024-10-16', 1, NULL, NOW(6), NOW(6))
-      ,(4, 1, 3, '2024-10-10', 11, '2024-10-17', 1, NULL, NOW(6), NOW(6))
-      ,(5, 2, 4, '2024-10-14', 16, '2024-10-21', 1, NULL, NOW(6), NOW(6))
-      ,(6, 2, 4, '2024-10-21', 23, '2024-10-28', 1, NULL, NOW(6), NOW(6))
-      ,(7, 2, 5, '2024-10-14', 45, '2024-10-21', 1, NULL, NOW(6), NOW(6))
-      ,(8, 2, 6, '2024-10-14', 30, '2024-10-21', 1, NULL, NOW(6), NOW(6))
-      ,(9, 3, 7, '2024-10-12', 12, '2024-10-19', 1, NULL, NOW(6), NOW(6))
-      ,(10, 3, 7, '2024-10-19', 23, '2024-10-26', 1, NULL, NOW(6), NOW(6))
-      ,(11, 3, 8, '2024-10-10', 12, '2024-10-17', 1, NULL, NOW(6), NOW(6))
-      ,(12, 3, 9, '2024-10-11', 1, '2024-10-18', 1, NULL, NOW(6), NOW(6))
-      ,(13, 4, 10, '2024-10-16', 24, '2024-10-30', 1, NULL, NOW(6), NOW(6))
-      ,(14, 5, 11, '2024-10-10', 47, '2024-10-17', 1, NULL, NOW(6), NOW(6))
-      ,(15, 5, 11, '2024-10-19', 60, '2024-10-26', 1, NULL, NOW(6), NOW(6))
-      ,(16, 5, 12, '2024-10-11', 45, NULL, 1, NULL, NOW(6), NOW(6))
-      ,(17, 5, 13, '2024-10-12', 23, NULL, 1, NULL, NOW(6), NOW(6))
+VALUES (1, 1, 1, '2023-04-09', 23, '2023-04-16', 1, NULL, NOW(6), NOW(6))
+      ,(2, 1, 1, '2023-04-18', 21, '2023-04-25', 1, NULL, NOW(6), NOW(6))
+      ,(3, 1, 2, '2023-04-09', 12, '2023-04-16', 1, NULL, NOW(6), NOW(6))
+      ,(4, 1, 3, '2023-04-10', 11, '2023-04-17', 1, NULL, NOW(6), NOW(6))
+      ,(5, 2, 4, '2023-04-14', 16, '2023-04-21', 1, NULL, NOW(6), NOW(6))
+      ,(6, 2, 4, '2023-04-21', 23, '2023-04-28', 1, NULL, NOW(6), NOW(6))
+      ,(7, 2, 5, '2023-04-14', 45, '2023-04-21', 1, NULL, NOW(6), NOW(6))
+      ,(8, 2, 6, '2023-04-14', 30, '2023-04-21', 1, NULL, NOW(6), NOW(6))
+      ,(9, 3, 7, '2023-04-12', 12, '2023-04-19', 1, NULL, NOW(6), NOW(6))
+      ,(10, 3, 7, '2023-04-19', 23, '2023-04-26', 1, NULL, NOW(6), NOW(6))
+      ,(11, 3, 8, '2023-04-10', 12, '2023-04-17', 1, NULL, NOW(6), NOW(6))
+      ,(12, 3, 9, '2023-04-11', 1, '2023-04-18', 1, NULL, NOW(6), NOW(6))
+      ,(13, 4, 10, '2023-04-16', 24, '2023-04-30', 1, NULL, NOW(6), NOW(6))
+      ,(14, 5, 11, '2023-04-10', 47, '2023-04-17', 1, NULL, NOW(6), NOW(6))
+      ,(15, 5, 11, '2023-04-19', 60, '2023-04-26', 1, NULL, NOW(6), NOW(6))
+      ,(16, 5, 12, '2023-04-11', 45, NULL, 1, NULL, NOW(6), NOW(6))
+      ,(17, 5, 13, '2023-04-12', 23, NULL, 1, NULL, NOW(6), NOW(6))
       ,(18, 7, 14, '2023-04-14', 20, NULL, 1, NULL, NOW(6), NOW(6));
 
 
@@ -671,5 +671,84 @@ BEGIN
     LEFT JOIN Contact c ON l.ContactId = c.Id
     WHERE p.Id = p_ProductId
     LIMIT 1;
+END;
+
+
+-- ==============================================================================
+-- DEEL 6: STORED PROCEDURES (Voor Opdracht 5 - Overzicht geleverde producten)
+-- ==============================================================================
+
+DROP PROCEDURE IF EXISTS spGetGeleverdeProductenOverzicht;
+CREATE PROCEDURE spGetGeleverdeProductenOverzicht(
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE,
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT
+         l.Id AS LeverancierId
+        ,l.Naam AS LeverancierNaam
+        ,l.ContactPersoon
+        ,p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,SUM(ppl.Aantal) AS TotaalGeleverd
+    FROM ProductPerLeverancier ppl
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    INNER JOIN Product p ON ppl.ProductId = p.Id
+    WHERE ppl.DatumLevering <= CURDATE()
+      AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+      AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+    GROUP BY l.Id, l.Naam, l.ContactPersoon, p.Id, p.Naam
+    ORDER BY l.Naam ASC, p.Naam ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END;
+
+
+DROP PROCEDURE IF EXISTS spCountGeleverdeProductenOverzicht;
+CREATE PROCEDURE spCountGeleverdeProductenOverzicht(
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE
+)
+BEGIN
+    SELECT COUNT(*) AS TotalCount
+    FROM (
+        SELECT l.Id, p.Id AS ProductId
+        FROM ProductPerLeverancier ppl
+        INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+        INNER JOIN Product p ON ppl.ProductId = p.Id
+        WHERE ppl.DatumLevering <= CURDATE()
+          AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+          AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+        GROUP BY l.Id, p.Id
+    ) AS grouped_deliveries;
+END;
+
+
+DROP PROCEDURE IF EXISTS spGetSpecificatieGeleverdProduct;
+CREATE PROCEDURE spGetSpecificatieGeleverdProduct(
+    IN p_ProductId INT,
+    IN p_StartDatum DATE,
+    IN p_EindDatum DATE
+)
+BEGIN
+    SELECT
+         p.Id AS ProductId
+        ,p.Naam AS ProductNaam
+        ,p.Barcode
+        ,l.Id AS LeverancierId
+        ,l.Naam AS LeverancierNaam
+        ,l.ContactPersoon
+        ,l.Mobiel
+        ,ppl.DatumLevering
+        ,ppl.Aantal
+    FROM ProductPerLeverancier ppl
+    INNER JOIN Product p ON ppl.ProductId = p.Id
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    WHERE p.Id = p_ProductId
+      AND ppl.DatumLevering <= CURDATE()
+      AND (p_StartDatum IS NULL OR ppl.DatumLevering >= p_StartDatum)
+      AND (p_EindDatum IS NULL OR ppl.DatumLevering <= p_EindDatum)
+    ORDER BY ppl.DatumLevering DESC;
 END;
 

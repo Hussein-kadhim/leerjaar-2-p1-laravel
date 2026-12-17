@@ -25,6 +25,9 @@
                         <a href="{{ route('allergeen.overzicht') }}" class="inline-block font-medium py-2 px-4 rounded shadow text-white" style="background-color: #059669; color: #ffffff;">
                             Overzicht Allergenen
                         </a>
+                        <a href="{{ route('geleverde-producten.index') }}" class="inline-block font-medium py-2 px-4 rounded shadow text-white" style="background-color: #dc2626; color: #ffffff;">
+                            Overzicht geleverde producten
+                        </a>
                     </div>
                 </div>
             </div>
